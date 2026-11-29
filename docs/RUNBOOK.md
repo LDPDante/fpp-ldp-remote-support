@@ -40,6 +40,13 @@ playlist to start on every power-up), then install via the Plugin Manager URL or
 python tools/make_connect_card.py "Chilutti 1285"
 ```
 
+**LDP branding is standard on every build** — the plugin install adds it, nothing to do
+by hand. Check before the unit leaves the bench: the FPP header shows the LDP logo and
+"L Designs Plus" right of the version (Ctrl+F5 if not), and after a reboot the PiCap
+OLED boot screen shows the LDP logo instead of the cape vendor's. Existing units get it
+at their next plugin update + fppd restart (header) / reboot (OLED). Change the look in
+`tools/make_branding.py`, run it, commit `assets/`.
+
 **Port map for setup day** — controllers only remember the *first* prop on a port;
 xLights knows the whole chain. From the show folder:
 

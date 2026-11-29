@@ -119,6 +119,17 @@ without it the installer's last step (`tailscale up`) waits forever for a browse
 The plugin deletes the key after enrolling. Verify with `tailscale status --json`
 (`BackendState: Running`).
 
+**Standard build checklist (every new unit)** — what the 2026-11 units needed:
+1. Find it on the bench WiFi (`172.20.6.x`, scan for `/api/system/info`); SSH `fpp`/`falcon`. No SSH → Shell In A Box `:4200`, `sudo systemctl enable --now ssh`.
+2. Internet over WiFi: copy `scripts/ldp_route.sh` to the unit and run it with sudo (pins the WiFi route); clock wrong → `sudo chronyc -a burst 4/4; sudo chronyc -a makestep`. GitHub must answer 200.
+3. `/etc/ldp/name` (e.g. `Sottile-1288`), `default_enabled=True` if auto-connect (rentals, or on request); user puts the key on (§6).
+4. Clone the plugin into `/home/fpp/media/plugins`, run `scripts/fpp_install.sh` as root (in the background on slow boards); approve the device in Tailscale.
+5. FPP 10.2 → 10.4: `cd /opt/fpp && sudo git fetch origin`, then `sudo /opt/fpp/scripts/upgrade_FPP v10.4`; reboot. Check PHP ≥ 8.4.27.
+6. Hostname: `PUT /api/settings/HostName` (e.g. `FPPSottile1288`), applies at reboot.
+7. **Branding** (automatic with the plugin): header logo + "L Designs Plus", OLED boot logo after the reboot.
+8. Timezone/location for the customer; startup (`FPPD_STARTED`) playlist once the show is loaded if there's no RTC battery.
+9. Add the unit to the inventory table (§4).
+
 **Update the plugin on a unit**
 - Online: FPP Plugin Manager → Update; from the bench PC: `curl -X POST http://<100.x>/api/plugin/fpp-ldp-remote-support/upgrade` (same thing, works when SSH won't connect; returns `{"Status":"OK"}`); or as `fpp` in the plugin dir: `git pull`.
   Check it took: `...&page=portmap.php&nopage=1&format=json` returns JSON (`"live":true`) on the new version, a web page on the old one.

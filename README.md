@@ -16,6 +16,12 @@ support network so LDP can set it up and troubleshoot remotely. The customer see
 - `scripts/postStart.sh` runs on every boot **after the network is up** and applies the toggle
   (connect if enabled, disconnect if not). Once enrolled, `tailscaled` also auto-reconnects on
   its own across reboots.
+- **LDP branding (standard on every unit):** the L Designs Plus logo + "L Designs Plus" in the FPP
+  web header (right of the FPP version, via FPP's `custom.css` hook, in a marked block that keeps
+  any customer rules), and the LDP logo on the PiCap OLED boot screen (`scripts/boot.sh`, FPP's
+  plugin boot hook, swaps in `assets/ldp-oled.xbm` after cape detection; the cape EEPROM is never
+  touched). Installed by `fpp_install.sh`, re-applied on every fppd start, removed on uninstall.
+  Regenerate the assets with `python tools/make_branding.py [logo.png]`.
 - `scripts/ldp_lib.sh` holds the logic; `commands/apply.sh` is what the page's "Apply now" runs.
 - Device name = the hardware **serial** (`ldp-<serial>`), or `ldp-<order>-<serial>` if an order
   file is provisioned.
