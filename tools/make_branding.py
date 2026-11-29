@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "assets")
 SRC = sys.argv[1] if len(sys.argv) > 1 else r"E:\Promos\LDPlogo3D.png"
 
-HEADER_H = 40          # CSS px in the FPP header (Falcon logo is 26px)
+HEADER_H = 44          # CSS px in the FPP header (Falcon logo is 26px)
 OLED_W, OLED_H = 128, 40   # FPP draws the cape image at y=20 on a 128x64 OLED
 
 
@@ -40,18 +40,18 @@ def header_css(logo):
     small.save(buf, "PNG", optimize=True)
     uri = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
     css_w = round(w / 2)
-    return f"""/* L Designs Plus logo beside the Falcon/FPP logos (fpp-ldp-remote-support) */
-.fppBrand > a:first-child::after {{
+    # FPP's .headerLeft already stretches (flex: 1) up to the hostname block;
+    # stretching .fppBrand too and giving the logo auto margins centres it in
+    # the empty space right of the version / update icons.
+    return f"""/* L Designs Plus logo in the header, right of the FPP version (fpp-ldp-remote-support) */
+.fppBrand {{ flex: 1; }}
+.fppBrand::after {{
   content: "";
-  display: inline-block;
-  vertical-align: middle;
+  flex: none;
   width: {css_w}px;
   height: {HEADER_H}px;
-  margin: -8px 0 -8px 0.8em;
+  margin: -8px auto;
   background: url("{uri}") no-repeat center / contain;
-}}
-@media (max-width: 768px) {{
-  .fppBrand > a:first-child::after {{ width: {round(css_w * 0.7)}px; height: {round(HEADER_H * 0.7)}px; margin: -4px 0 -4px 0.5em; }}
 }}
 """, len(buf.getvalue())
 
