@@ -41,6 +41,7 @@ ldp_fix_key_perms
 #     provisioning (/etc/ldp/timezone, /etc/ldp/playlist) ---
 ldp_install_clock
 ldp_install_route
+ldp_install_branding
 ldp_apply_provisioning
 
 # --- Shipped default state (set at flash time; toggle stays user-selectable) ---

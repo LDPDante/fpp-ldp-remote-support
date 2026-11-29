@@ -14,6 +14,7 @@ cmp -s "${PLUGIN_DIR}/scripts/ldp_clock.sh" /usr/local/sbin/ldp-clock \
 cmp -s "${PLUGIN_DIR}/scripts/ldp_route.sh" /usr/local/sbin/ldp-route \
   && cmp -s "${PLUGIN_DIR}/scripts/systemd/ldp-route.timer" /etc/systemd/system/ldp-route.timer \
   || ldp_install_route
+ldp_install_branding
 ldp_apply_provisioning
 # small delay so both DHCP leases (all interfaces) are settled before we pick
 # the internet-capable default route.

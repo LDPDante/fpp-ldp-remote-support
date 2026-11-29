@@ -17,6 +17,8 @@ $TS down   >> "$LOG" 2>&1
 ldp_remove_clock
 # Remove the internet-route check (the pinned route itself goes at the next reboot).
 ldp_remove_route
+# Take our logo out of custom.css (the PiCap OLED logo reverts at the next boot).
+ldp_remove_branding
 
 # We intentionally leave the tailscale package + /etc/ldp in place (they may be
 # reused if the plugin is reinstalled). To fully remove Tailscale as well:

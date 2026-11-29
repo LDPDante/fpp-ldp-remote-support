@@ -6,3 +6,5 @@
 *.php text eol=lf
 *.json text eol=lf
 *.inc text eol=lf
+*.png binary
+*.psd binary

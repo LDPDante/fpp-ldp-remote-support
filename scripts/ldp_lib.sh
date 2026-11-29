@@ -138,6 +138,53 @@ ldp_remove_route() {
   systemctl daemon-reload
 }
 
+# --- LDP branding -------------------------------------------------------------
+# Web UI: our logo beside the Falcon/FPP logos, via FPP's own hook — every page
+# loads /home/fpp/media/config/custom.css if it exists. We keep our rules in a
+# marked block so a customer's own custom.css is never overwritten.
+# PiCap OLED: our logo on the boot screen — see scripts/boot.sh.
+LDP_CUSTOM_CSS="/home/fpp/media/config/custom.css"
+LDP_BRAND_BEGIN="/* LDP-BRANDING BEGIN (fpp-ldp-remote-support; regenerated on update) */"
+LDP_BRAND_END="/* LDP-BRANDING END */"
+
+# custom.css without our block
+_ldp_css_without_brand() {
+  [ -f "$LDP_CUSTOM_CSS" ] || return 0
+  awk -v b="$LDP_BRAND_BEGIN" -v e="$LDP_BRAND_END" '
+    $0 == b { skip = 1; next }
+    $0 == e { skip = 0; next }
+    !skip' "$LDP_CUSTOM_CSS"
+}
+
+ldp_install_branding() {
+  local plugin_dir css want tmp
+  plugin_dir="$(dirname "$(dirname "${BASH_SOURCE[0]}")")"
+  css="$plugin_dir/assets/ldp-branding.css"
+  [ -r "$css" ] || return 0
+  want="$( { _ldp_css_without_brand; echo "$LDP_BRAND_BEGIN"; cat "$css"; echo "$LDP_BRAND_END"; } )"
+  if [ "$want" != "$(cat "$LDP_CUSTOM_CSS" 2>/dev/null)" ]; then
+    tmp="$(mktemp)" || return 1
+    printf '%s\n' "$want" > "$tmp"
+    install -m 0644 -o fpp -g fpp "$tmp" "$LDP_CUSTOM_CSS" 2>/dev/null || install -m 0644 "$tmp" "$LDP_CUSTOM_CSS"
+    rm -f "$tmp"
+    ldp_log "branding: web header logo installed"
+  fi
+  # OLED: also apply now (boot.sh re-applies after each boot's cape detection)
+  bash "$plugin_dir/scripts/boot.sh" >/dev/null 2>&1
+}
+
+ldp_remove_branding() {
+  local rest
+  [ -f "$LDP_CUSTOM_CSS" ] || return 0
+  rest="$(_ldp_css_without_brand)"
+  if [ -z "$(printf '%s' "$rest" | tr -d '[:space:]')" ]; then
+    rm -f "$LDP_CUSTOM_CSS"
+  else
+    printf '%s\n' "$rest" > "$LDP_CUSTOM_CSS"
+  fi
+  # the OLED image is re-read from the cape at the next boot
+}
+
 # Get a true clock before TLS downloads. A stale clock with a plausible year (e.g.
 # the image date) still breaks TLS: today's certs aren't valid yet. So wait for an
 # actual NTP sync, not a sane-looking year. Root-only. chrony refuses big steps
