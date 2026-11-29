@@ -46,12 +46,18 @@ def header_css(logo):
     return f"""/* L Designs Plus logo in the header, right of the FPP version (fpp-ldp-remote-support) */
 .fppBrand {{ flex: 1; }}
 .fppBrand::after {{
-  content: "";
+  content: "L Designs Plus";
   flex: none;
-  width: {css_w}px;
   height: {HEADER_H}px;
+  line-height: {HEADER_H}px;
+  padding-left: {css_w + 10}px;
   margin: -8px auto;
-  background: url("{uri}") no-repeat center / contain;
+  white-space: nowrap;
+  color: #f3c34a;
+  font-size: 1.35em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: url("{uri}") no-repeat left center / {css_w}px {HEADER_H}px;
 }}
 """, len(buf.getvalue())
 
