@@ -103,7 +103,8 @@ def oled(logo):
 
 
 def write_xbm(img, path):
-    # standard XBM (LSB-first bytes, 1 = lit); FPP's reader flips the bits
+    # standard XBM: LSB-first bytes, 1 = ink (dark). FPP's reader inverts and
+    # bit-reverses each byte, so lit OLED pixels must be written as 0.
     w, h = img.size
     px = img.load()
     out = []
@@ -111,7 +112,7 @@ def write_xbm(img, path):
         for bx in range(0, w, 8):
             b = 0
             for i in range(8):
-                if bx + i < w and px[bx + i, y]:
+                if bx + i < w and not px[bx + i, y]:
                     b |= 1 << i
             out.append(b)
     lines = [", ".join(f"0x{b:02x}" for b in out[i:i + 12]) for i in range(0, len(out), 12)]
